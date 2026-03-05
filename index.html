@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPB System — Cartilla Digital v3 ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --btc:#F7931A;--eth:#627EEA;--usdt:#26A17B;--arb:#28A0F0;
+    --ku:#23AF91;--danger:#ef4444;--warn:#f59e0b;--ok:#22c55e;
+    --bg:#020817;--bg2:#0a1628;--bg3:#0f172a;--border:#1e293b;
+    --text:#e2e8f0;--muted:#475569;--subtle:#334155;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+
+  /* ── HEADER ── */
+  .header{background:#020c1b;border-bottom:1px solid var(--bg3);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px;}
+  .logo-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;letter-spacing:4px;color:var(--btc);}
+  .logo-sub{font-size:8px;color:var(--muted);letter-spacing:3px;margin-top:2px;}
+  .header-badge{background:rgba(247,147,26,0.1);border:1px solid rgba(247,147,26,0.3);color:var(--btc);font-size:8px;letter-spacing:2px;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace;}
+
+  /* ── XP WIDGET ── */
+  .xp-widget{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:170px;}
+  .xp-top{display:flex;align-items:center;gap:8px;}
+  .xp-level-badge{background:rgba(247,147,26,0.12);border:1px solid rgba(247,147,26,0.3);padding:3px 10px;border-radius:20px;font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:var(--btc);letter-spacing:1px;}
+  .xp-nums{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+  .xp-bar-track{width:100%;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+  .xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--btc),#FF6B35);border-radius:3px;transition:width 0.7s cubic-bezier(0.34,1.56,0.64,1);}
+
+  /* ── HERO ── */
+  .hero{padding:44px 24px 28px;max-width:860px;margin:0 auto;text-align:center;}
+  .hero h1{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1.2;margin-bottom:12px;}
+  .hero h1 span{color:var(--btc);}
+  .hero p{font-size:13px;color:#94a3b8;line-height:1.8;max-width:560px;margin:0 auto 24px;}
+  .hero-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .hero-stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;text-align:center;min-width:76px;}
+  .hero-stat-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--btc);}
+  .hero-stat-label{font-size:8px;color:var(--muted);letter-spacing:2px;margin-top:3px;font-family:'DM Mono',monospace;}
+
+  /* ── ROADMAP ── */
+  .roadmap-section{padding:0 24px 24px;max-width:860px;margin:0 auto;}
+  .section-label{font-size:9px;color:var(--muted);letter-spacing:3px;font-family:'DM Mono',monospace;margin-bottom:12px;text-align:center;}
+  .roadmap{display:flex;align-items:center;overflow-x:auto;padding:16px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;scrollbar-width:none;}
+  .roadmap::-webkit-scrollbar{display:none;}
+  .rm-node{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform 0.2s;flex-shrink:0;padding:6px 8px;border-radius:10px;min-width:66px;}
+  .rm-node:hover{transform:translateY(-3px);}
+  .rm-circle{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--bg3);transition:all 0.3s;position:relative;}
+  .rm-label{font-size:7px;color:var(--muted);letter-spacing:1px;font-family:'DM Mono',monospace;text-align:center;line-height:1.3;max-width:62px;}
+  .rm-connector{width:16px;height:2px;background:var(--border);flex-shrink:0;margin-bottom:18px;transition:background 0.4s;}
+  .rm-connector.done{background:#22c55e;}
+  .rm-connector.active{background:linear-gradient(90deg,#22c55e,var(--btc));}
+
+  .rm-node.state-locked .rm-circle{opacity:0.3;filter:grayscale(1);}
+  .rm-node.state-locked .rm-label{color:var(--subtle);}
+  .rm-node.state-active .rm-circle{border-color:var(--btc);background:rgba(247,147,26,0.12);box-shadow:0 0 16px rgba(247,147,26,0.4);animation:rmPulse 2s ease-in-out infinite;}
+  .rm-node.state-active .rm-label{color:var(--btc);}
+  .rm-node.state-done .rm-circle{border-color:#22c55e;background:rgba(34,197,94,0.1);}
+  .rm-node.state-done .rm-circle::after{content:'✓';position:absolute;bottom:-4px;right:-4px;width:15px;height:15px;background:#22c55e;border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;color:#000;font-weight:900;line-height:15px;text-align:center;}
+  .rm-node.state-done .rm-label{color:#4ade80;}
+  @keyframes rmPulse{0%,100%{box-shadow:0 0 12px rgba(247,147,26,0.3);}50%{box-shadow:0 0 26px rgba(247,147,26,0.55);}}
+
+  /* ── BADGE SHELF ── */
+  .badge-shelf-section{padding:0 24px 24px;max-width:860px;margin:0 auto;}
+  .badge-shelf{display:flex;gap:8px;flex-wrap:wrap;}
+  .badge-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);min-width:66px;transition:all 0.3s;}
+  .badge-item.locked{opacity:0.25;filter:grayscale(1);}
+  .badge-item.unlocked{border-color:rgba(247,147,26,0.4);background:rgba(247,147,26,0.06);box-shadow:0 0 10px rgba(247,147,26,0.08);}
+  .badge-item-icon{font-size:20px;}
+  .badge-item-name{font-size:7px;color:var(--muted);letter-spacing:1px;font-family:'DM Mono',monospace;text-align:center;line-height:1.3;}
+  .badge-item.unlocked .badge-item-name{color:var(--btc);}
+
+  /* ── MODULES ── */
+  .modules-nav{display:none;}
+  .module{display:none;padding:0 24px 60px;max-width:860px;margin:0 auto;animation:fadeIn 0.3s ease;}
+  .module.active{display:block;}
+  .module-header{margin-bottom:24px;}
+  .module-tag{font-size:9px;color:var(--muted);letter-spacing:3px;font-family:'DM Mono',monospace;margin-bottom:7px;}
+  .module-title{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;color:var(--text);margin-bottom:8px;}
+  .module-desc{font-size:13px;color:#94a3b8;line-height:1.7;}
+  .tag{font-size:9px;letter-spacing:2px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:4px;border:1px solid;display:inline-flex;margin-right:5px;}
+  .tag-btc{color:var(--btc);border-color:rgba(247,147,26,0.3);background:rgba(247,147,26,0.06);}
+  .tag-arb{color:#28A0F0;border-color:rgba(40,160,240,0.3);background:rgba(40,160,240,0.06);}
+  .tag-time{color:var(--muted);border-color:var(--border);background:transparent;}
+  .tag-beginner{color:#22c55e;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.06);}
+
+  /* ── MODULE PROGRESS BAR ── */
+  .module-progress{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;}
+  .mod-prog-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+  .mod-prog-fill{height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:3px;transition:width 0.5s ease;width:0%;}
+  .mod-prog-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;}
+
+  /* ── MODULE BADGE PREVIEW ── */
+  .mod-badge-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);}
+  .mod-badge-row.unlocked{border-color:rgba(247,147,26,0.3);background:rgba(247,147,26,0.04);}
+  .mbr-icon{font-size:26px;}
+  .mbr-info{flex:1;}
+  .mbr-label{font-size:8px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:2px;}
+  .mbr-name{font-size:13px;font-weight:600;color:var(--text);}
+  .mbr-xp{font-size:10px;color:var(--btc);font-family:'DM Mono',monospace;margin-top:2px;}
+  .mbr-locked{font-size:10px;color:var(--subtle);font-style:italic;}
+
+  /* ── STEPS ── */
+  .steps{display:flex;flex-direction:column;gap:12px;}
+  .step{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:border-color 0.2s;}
+  .step:hover{border-color:var(--subtle);}
+  .step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;flex-shrink:0;}
+  .step-body{flex:1;}
+  .step-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;}
+  .step-desc{font-size:12px;color:#94a3b8;line-height:1.7;margin-bottom:8px;}
+  .step-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:10px;letter-spacing:1px;font-family:'DM Mono',monospace;text-decoration:none;transition:all 0.2s;border:1px solid;}
+  .step-link:hover{opacity:0.8;transform:translateY(-1px);}
+  .btn-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:7px;}
+  .btn-btc{background:rgba(247,147,26,0.08);border-color:rgba(247,147,26,0.3);color:var(--btc);}
+  .btn-eth{background:rgba(98,126,234,0.08);border-color:rgba(98,126,234,0.3);color:#627EEA;}
+  .btn-arb{background:rgba(40,160,240,0.08);border-color:rgba(40,160,240,0.3);color:#28A0F0;}
+  .btn-ku{background:rgba(35,175,145,0.08);border-color:rgba(35,175,145,0.3);color:#23AF91;}
+  .btn-ok{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.3);color:#22c55e;}
+  .btn-andres{background:rgba(247,147,26,0.12);border-color:rgba(247,147,26,0.4);color:var(--btc);font-weight:600;}
+
+  /* ── ALERTS ── */
+  .alert{display:flex;gap:9px;padding:11px 13px;border-radius:8px;margin-top:8px;font-size:12px;line-height:1.6;}
+  .alert-icon{font-size:15px;flex-shrink:0;}
+  .alert-danger{background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;}
+  .alert-warn{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);color:#fde68a;}
+  .alert-ok{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);color:#86efac;}
+  .alert-info{background:rgba(98,126,234,0.06);border:1px solid rgba(98,126,234,0.2);color:#a5b4fc;}
+
+  /* ── CHECKLIST ── */
+  .checklist{display:flex;flex-direction:column;gap:7px;}
+  .check-item{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;user-select:none;}
+  .check-item:hover{border-color:var(--subtle);}
+  .check-item.done{background:rgba(34,197,94,0.05);border-color:rgba(34,197,94,0.25);}
+  .check-box{width:19px;height:19px;border:2px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;flex-shrink:0;transition:all 0.2s;}
+  .check-item.done .check-box{background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e;}
+  .check-text{font-size:12px;color:#94a3b8;flex:1;transition:color 0.2s;}
+  .check-item.done .check-text{color:#4ade80;text-decoration:line-through;text-decoration-color:rgba(74,222,128,0.4);}
+  .check-xp{font-size:9px;color:var(--subtle);font-family:'DM Mono',monospace;white-space:nowrap;}
+  .check-item.done .check-xp{color:var(--btc);}
+
+  /* ── MODULE DONE BANNER ── */
+  .mod-done{display:none;margin-top:18px;padding:22px;background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(34,197,94,0.02));border:1px solid rgba(34,197,94,0.3);border-radius:14px;text-align:center;animation:fadeIn 0.4s ease;}
+  .mod-done.visible{display:block;}
+  .mod-done-icon{font-size:34px;margin-bottom:8px;}
+  .mod-done-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#22c55e;margin-bottom:5px;}
+  .mod-done-xp{font-size:12px;color:#4ade80;margin-bottom:14px;font-family:'DM Mono',monospace;}
+  .mod-done-next{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;font-size:11px;font-family:'DM Mono',monospace;letter-spacing:1px;cursor:pointer;transition:all 0.2s;}
+  .mod-done-next:hover{background:rgba(34,197,94,0.18);transform:translateY(-1px);}
+
+  /* ── FLOW DIAGRAM ── */
+  .flow{display:flex;align-items:center;gap:8px;padding:18px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow-x:auto;margin-bottom:22px;}
+  .flow-step{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px 12px;text-align:center;min-width:80px;flex-shrink:0;}
+  .flow-step-icon{font-size:18px;margin-bottom:4px;}
+  .flow-step-label{font-size:8px;letter-spacing:2px;font-family:'DM Mono',monospace;}
+  .flow-arrow{color:var(--subtle);font-size:16px;flex-shrink:0;}
+
+  /* ── CONCEPTS ── */
+  .concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;}
+  .concept{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;}
+  .concept-icon{font-size:24px;margin-bottom:8px;}
+  .concept-title{font-size:9px;letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:5px;}
+  .concept-desc{font-size:11px;color:#64748b;line-height:1.6;}
+
+  /* ── CANAL CARD ── */
+  .canal-card{background:linear-gradient(135deg,rgba(247,147,26,0.08),rgba(247,147,26,0.03));border:1px solid rgba(247,147,26,0.3);border-radius:14px;padding:20px;margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .canal-icon{font-size:36px;}
+  .canal-body{flex:1;}
+  .canal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--btc);margin-bottom:3px;}
+  .canal-desc{font-size:11px;color:#94a3b8;line-height:1.6;margin-bottom:8px;}
+
+  /* ── BADGE TOAST ── */
+  .badge-toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#0a1628;border:1px solid rgba(247,147,26,0.4);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 20px rgba(247,147,26,0.12);transform:translateY(120px);opacity:0;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);min-width:240px;pointer-events:none;}
+  .badge-toast.show{transform:translateY(0);opacity:1;}
+  .bt-icon{font-size:30px;}
+  .bt-title{font-size:8px;color:var(--btc);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:2px;}
+  .bt-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;}
+  .bt-xp{font-size:11px;color:#22c55e;font-family:'DM Mono',monospace;}
+
+  /* ── XP FLOAT ── */
+  .xp-float{position:fixed;pointer-events:none;z-index:9998;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#22c55e;text-shadow:0 0 10px rgba(34,197,94,0.5);animation:xpFloat 1.4s ease-out forwards;}
+  @keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-55px) scale(1.25);}}
+
+  /* ── CONFETTI ── */
+  .confetti-p{position:fixed;pointer-events:none;z-index:9997;}
+  @keyframes cFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}80%{opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+  /* ── FOOTER ── */
+  .footer{border-top:1px solid var(--bg3);padding:18px 24px;text-align:center;font-size:9px;color:var(--subtle);letter-spacing:2px;font-family:'DM Mono',monospace;}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:640px){
+    .hero h1{font-size:21px;}
+    .step{flex-direction:column;}
+    .concepts{grid-template-columns:1fr;}
+    .xp-widget{min-width:130px;}
+    .rm-circle{width:36px;height:36px;font-size:14px;}
+    .rm-node{min-width:56px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ HEADER ══ -->
+<div class="header">
+  <div>
+    <div class="logo-title">RPB SYSTEM</div>
+    <div class="logo-sub">RESERVE · BORROW · PRODUCE</div>
+  </div>
+  <div class="header-badge">CARTILLA v3.0 ⚡</div>
+  <div class="xp-widget">
+    <div class="xp-top">
+      <div class="xp-level-badge" id="levelBadge">🌱 NOVATO</div>
+      <div class="xp-nums" id="xpNums">0 / 200 XP</div>
+    </div>
+    <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ HERO ══ -->
+<div class="hero">
+  <h1>De cero a tu primer rendimiento con el <span>RPB System</span></h1>
+  <p>Sigue cada módulo en orden. Sin experiencia previa. Solo da clic en los links y sigue los pasos — nosotros te guiamos en cada uno.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">10</div><div class="hero-stat-label">MÓDULOS</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">~3h</div><div class="hero-stat-label">TIEMPO</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">ARB</div><div class="hero-stat-label">RED</div></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="heroXP">0</div><div class="hero-stat-label">XP TOTAL</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ ROADMAP ══ -->
+<div class="roadmap-section">
+  <div class="section-label">TU RUTA DE ACTIVACIÓN</div>
+  <div class="roadmap" id="roadmap"></div>
+</div>
+
+<!-- ══════════════════════════════════ BADGE SHELF ══ -->
+<div class="badge-shelf-section">
+  <div class="section-label">TROFEOS DESBLOQUEADOS</div>
+  <div class="badge-shelf" id="badgeShelf"></div>
+</div>
+
+<!-- ══════════════════════════════════ MODULES NAV (hidden) ══ -->
+<div class="modules-nav" id="modsNav"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 0 — INTRO -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module active" id="mod-0">
+  <div class="mod-badge-row" id="mbr-0">
+    <div class="mbr-icon">🗺️</div>
+    <div class="mbr-info">
+      <div class="mbr-label">TROFEO DEL MÓDULO</div>
+      <div class="mbr-name">Explorador RPB</div>
+      <div class="mbr-xp">+50 XP al completar</div>
+    </div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-0"></div></div><div class="mod-prog-label" id="prog-label-0">0 / 1</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 00 · INTRODUCCIÓN</div>
+    <div class="module-title">¿Qué vas a lograr con esta guía?</div>
+    <div class="module-desc">Antes de tocar cualquier protocolo, entiende el flujo completo. Esto es todo lo que vas a construir paso a paso.</div>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step"><div class="flow-step-icon">💵</div><div class="flow-step-label" style="color:#26A17B">COMPRA USDT</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-step-icon">₿</div><div class="flow-step-label" style="color:#F7931A">wBTC</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-step-icon">🏦</div><div class="flow-step-label" style="color:#627EEA">AAVE</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-step-icon">💧</div><div class="flow-step-label" style="color:#26A17B">USDC</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-step-icon">⚡</div><div class="flow-step-label" style="color:#FF6B35">POOL</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="flow-step-icon">🔄</div><div class="flow-step-label" style="color:#A855F7">REINVERTIR</div></div>
+  </div>
+
+  <div class="concepts">
+    <div class="concept"><div class="concept-icon">🛡️</div><div class="concept-title" style="color:#F7931A">RESERVE</div><div class="concept-desc">Compras wBTC y lo guardas en tu bóveda. Este activo nunca lo vendes — es tu reserva estratégica.</div></div>
+    <div class="concept"><div class="concept-icon">🏦</div><div class="concept-title" style="color:#627EEA">BORROW</div><div class="concept-desc">Depositas el wBTC en Aave como garantía y pides prestado USDC sin vender tu BTC.</div></div>
+    <div class="concept"><div class="concept-icon">⚡</div><div class="concept-title" style="color:#26A17B">PRODUCE</div><div class="concept-desc">El USDC prestado va a pools de Uniswap v3 generando comisiones de trading todos los días.</div></div>
+  </div>
+
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 00</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,0)" data-mod="0"><div class="check-box"></div><div class="check-text">Entendí el flujo completo: USDT → wBTC → Aave → USDC → Pool → Reinvertir</div><div class="check-xp">+50 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-0"><div class="mod-done-icon">🗺️</div><div class="mod-done-title">¡Módulo 00 Completado!</div><div class="mod-done-xp">+50 XP · Trofeo "Explorador RPB" desbloqueado</div><div class="mod-done-next" onclick="showModule(1)">Siguiente: MetaMask →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 1 — METAMASK -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-1">
+  <div class="mod-badge-row" id="mbr-1">
+    <div class="mbr-icon">🦊</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Zorro Cripto</div><div class="mbr-xp">+100 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-1"></div></div><div class="mod-prog-label" id="prog-label-1">0 / 3</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 01 · WALLET</div>
+    <div class="module-title">Descarga e instala MetaMask</div>
+    <div class="module-desc">MetaMask es tu billetera digital — la llave para entrar al mundo DeFi. Es una extensión gratuita del navegador.</div>
+    <div style="margin-top:8px"><span class="tag tag-beginner">✓ PRINCIPIANTE</span><span class="tag tag-time">⏱ ~10 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Descarga MetaMask desde el sitio oficial</div>
+        <div class="step-desc">Abre Chrome o Firefox y ve al sitio oficial. <strong>Solo desde metamask.io</strong> — nunca desde búsquedas de Google ni links de redes sociales.</div>
+        <div class="btn-row"><a href="https://metamask.io/download/" target="_blank" class="step-link btn-eth">🦊 Descargar MetaMask →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Instala la extensión</div>
+        <div class="step-desc">Haz clic en <strong>"Add to Chrome"</strong> → <strong>"Add Extension"</strong>. Verás el icono del zorro 🦊 en tu navegador.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Crea tu nueva wallet</div>
+        <div class="step-desc">Haz clic en el zorro → <strong>"Crear una billetera nueva"</strong> → acepta los términos → crea una contraseña fuerte.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.3)">04</div>
+      <div class="step-body">
+        <div class="step-title">⚠️ Guarda tu frase secreta de 12 palabras</div>
+        <div class="step-desc">MetaMask te mostrará <strong>12 palabras en orden</strong>. Esto es la clave maestra de tu wallet.</div>
+        <div class="alert alert-danger"><div class="alert-icon">🚨</div><div>Escríbelas a mano en papel físico. <strong>Nunca en fotos, notas del teléfono ni en la nube.</strong> Quien tenga estas 12 palabras controla tu wallet.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">05</div>
+      <div class="step-body">
+        <div class="step-title">¡Listo! Ya tienes tu wallet</div>
+        <div class="step-desc">Verás tu dirección — algo como <strong>0x1a2b...3c4d</strong>. Esa es tu dirección pública para recibir fondos.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡MetaMask instalado! La dirección pública la puedes compartir libremente.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 01</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,1)" data-mod="1"><div class="check-box"></div><div class="check-text">Descargué MetaMask desde metamask.io oficial</div><div class="check-xp">+34 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,1)" data-mod="1"><div class="check-box"></div><div class="check-text">Guardé mis 12 palabras en papel físico en lugar seguro</div><div class="check-xp">+33 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,1)" data-mod="1"><div class="check-box"></div><div class="check-text">Veo mi dirección 0x... en MetaMask</div><div class="check-xp">+33 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-1"><div class="mod-done-icon">🦊</div><div class="mod-done-title">¡Módulo 01 Completado!</div><div class="mod-done-xp">+100 XP · Trofeo "Zorro Cripto" desbloqueado</div><div class="mod-done-next" onclick="showModule(2)">Siguiente: Compra USDT →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 2 — COMPRA USDT -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-2">
+  <div class="mod-badge-row" id="mbr-2">
+    <div class="mbr-icon">💵</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Primer USDT</div><div class="mbr-xp">+150 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-2"></div></div><div class="mod-prog-label" id="prog-label-2">0 / 6</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 02 · COMPRA</div>
+    <div class="module-title">Compra USDT con dinero local</div>
+    <div class="module-desc">USDT es una moneda digital estable — siempre vale $1 dólar. Es el punto de entrada al sistema RPB desde tu moneda local.</div>
+    <div style="margin-top:8px"><span class="tag tag-time">⏱ ~30 min</span></div>
+  </div>
+
+  <div class="canal-card">
+    <div class="canal-icon">🇨🇴</div>
+    <div class="canal-body">
+      <div class="canal-title">💬 Comunidad Andres Crypto — WhatsApp</div>
+      <div class="canal-desc">¿Prefieres comprar USDT con acompañamiento personalizado? Únete a la comunidad oficial. Proveedores verificados, transacciones seguras y soporte directo.</div>
+      <div class="btn-row"><a href="https://chat.whatsapp.com/EAL7YFXl5E079Omt8EfKnT" target="_blank" class="step-link btn-andres">💬 Unirme a la comunidad →</a></div>
+    </div>
+  </div>
+
+  <div class="steps" style="margin-top:18px">
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Crea tu cuenta en KuCoin</div>
+        <div class="step-desc">Regístrate usando el link de referido de Andres Crypto. Necesitas un email y una contraseña.</div>
+        <div class="btn-row"><a href="https://www.kucoin.com/r/af/AndresCryp" target="_blank" class="step-link btn-ku">🟢 Registrarse en KuCoin →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Verifica tu identidad (KYC)</div>
+        <div class="step-desc">Ve a <strong>Perfil → Verificación de Identidad</strong> y sube tu documento. Tarda entre 10-30 minutos.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Configura Google Authenticator (2FA)</div>
+        <div class="step-desc">Ve a <strong>Seguridad → Autenticación 2 pasos → Google Authenticator</strong>. Este paso es obligatorio para tu seguridad.</div>
+        <div class="btn-row">
+          <a href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" class="step-link btn-ok">📱 iPhone →</a>
+          <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" class="step-link btn-ok">📱 Android →</a>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">04</div>
+      <div class="step-body">
+        <div class="step-title">Configura tu clave de trading (6 dígitos)</div>
+        <div class="step-desc">Ve a <strong>Seguridad → Clave de Trading</strong>. Es diferente a tu contraseña — te la pedirá en cada operación.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">05</div>
+      <div class="step-body">
+        <div class="step-title">Compra USDT en P2P</div>
+        <div class="step-desc">Ve a <strong>"Compra Criptos" → "P2P"</strong>. Selecciona USDT, tu moneda local y el método de pago. Elige un vendedor con más de 100 operaciones, tasa de completado +95% y tiempo de respuesta menor a 15 min.</div>
+        <div class="btn-row"><a href="https://www.kucoin.com/r/af/AndresCryp" target="_blank" class="step-link btn-ku">🟢 Ir a KuCoin P2P →</a></div>
+        <div class="alert alert-warn" style="margin-top:8px"><div class="alert-icon">⚠️</div><div>Nunca marques "Ya pagué" sin haber transferido. Guarda siempre el comprobante.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(35,175,145,0.1);color:#23AF91;border:1px solid rgba(35,175,145,0.3)">06</div>
+      <div class="step-body">
+        <div class="step-title">Recibe tu USDT</div>
+        <div class="step-desc">El vendedor confirmará el pago y el USDT aparecerá en tu KuCoin en 5-30 minutos.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡Tienes tu primer USDT! Siguiente: crear tu bóveda segura.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 02</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Creé mi cuenta en KuCoin con el link de referido</div><div class="check-xp">+25 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Verifiqué mi identidad (KYC aprobado)</div><div class="check-xp">+25 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Configuré Google Authenticator (2FA)</div><div class="check-xp">+25 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Configuré mi clave de trading de 6 dígitos</div><div class="check-xp">+25 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Compré USDT exitosamente en P2P</div><div class="check-xp">+25 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,2)" data-mod="2"><div class="check-box"></div><div class="check-text">Veo mi saldo USDT en KuCoin</div><div class="check-xp">+25 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-2"><div class="mod-done-icon">💵</div><div class="mod-done-title">¡Módulo 02 Completado!</div><div class="mod-done-xp">+150 XP · Trofeo "Primer USDT" desbloqueado</div><div class="mod-done-next" onclick="showModule(3)">Siguiente: Safe Global →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 3 — SAFE GLOBAL -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-3">
+  <div class="mod-badge-row" id="mbr-3">
+    <div class="mbr-icon">🏦</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Bóveda Segura</div><div class="mbr-xp">+150 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-3"></div></div><div class="mod-prog-label" id="prog-label-3">0 / 2</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 03 · BÓVEDA</div>
+    <div class="module-title">Crea tu bóveda en Safe Global</div>
+    <div class="module-desc">Safe es la wallet más segura del ecosistema DeFi. Una bóveda multisig donde nadie puede mover tus fondos sin tu aprobación.</div>
+    <div style="margin-top:8px"><span class="tag tag-beginner">✓ PRINCIPIANTE</span><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~15 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Abre Safe Global</div>
+        <div class="step-desc">Ve al sitio oficial. Verifica que la URL sea exactamente <strong>safe.global</strong>.</div>
+        <div class="btn-row"><a href="https://safe.global" target="_blank" class="step-link btn-btc">🏦 Abrir safe.global →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Crea un nuevo Safe en Arbitrum</div>
+        <div class="step-desc">Clic en <strong>"Create new Safe"</strong>, conecta MetaMask, selecciona <strong>Arbitrum One</strong>.</div>
+        <div class="btn-row"><a href="https://app.safe.global/new-safe/create?chain=arb1" target="_blank" class="step-link btn-arb">⚡ Crear Safe en Arbitrum →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Configura y confirma</div>
+        <div class="step-desc">Dale un nombre (ej: "RPB System"), 1 firmante, 1 firma requerida → clic en <strong>"Create"</strong> → confirma en MetaMask.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡Tu bóveda está lista! Guarda su dirección 0x... en un lugar seguro.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 03</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,3)" data-mod="3"><div class="check-box"></div><div class="check-text">Creé mi bóveda Safe en la red Arbitrum</div><div class="check-xp">+75 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,3)" data-mod="3"><div class="check-box"></div><div class="check-text">Guardé la dirección de mi Safe en lugar seguro</div><div class="check-xp">+75 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-3"><div class="mod-done-icon">🏦</div><div class="mod-done-title">¡Módulo 03 Completado!</div><div class="mod-done-xp">+150 XP · Trofeo "Bóveda Segura" desbloqueado</div><div class="mod-done-next" onclick="showModule(4)">Siguiente: Arbitrum Setup →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 4 — ARB SETUP -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-4">
+  <div class="mod-badge-row" id="mbr-4">
+    <div class="mbr-icon">⚡</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Arbitrum Activado</div><div class="mbr-xp">+100 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-4"></div></div><div class="mod-prog-label" id="prog-label-4">0 / 2</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 04 · CONFIGURACIÓN</div>
+    <div class="module-title">Conecta MetaMask a Arbitrum</div>
+    <div class="module-desc">Por defecto MetaMask viene con Ethereum. Necesitas agregar la red Arbitrum donde vive todo el RPB System.</div>
+    <div style="margin-top:8px"><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~5 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(40,160,240,0.1);color:#28A0F0;border:1px solid rgba(40,160,240,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Agrega Arbitrum con un clic</div>
+        <div class="step-desc">El link de abajo agrega Arbitrum a MetaMask automáticamente. Solo haz clic y confirma.</div>
+        <div class="btn-row"><a href="https://chainlist.org/chain/42161" target="_blank" class="step-link btn-arb">⚡ Agregar Arbitrum →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(40,160,240,0.1);color:#28A0F0;border:1px solid rgba(40,160,240,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Cambia a la red Arbitrum</div>
+        <div class="step-desc">En MetaMask haz clic donde dice <strong>"Ethereum Mainnet"</strong> y selecciona <strong>"Arbitrum One"</strong>. El color cambia a azul.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>MetaMask en Arbitrum. Todos los pasos siguientes son en esta red.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 04</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,4)" data-mod="4"><div class="check-box"></div><div class="check-text">Agregué Arbitrum One a MetaMask</div><div class="check-xp">+50 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,4)" data-mod="4"><div class="check-box"></div><div class="check-text">MetaMask muestra "Arbitrum One" como red activa</div><div class="check-xp">+50 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-4"><div class="mod-done-icon">⚡</div><div class="mod-done-title">¡Módulo 04 Completado!</div><div class="mod-done-xp">+100 XP · Trofeo "Arbitrum Activado" desbloqueado</div><div class="mod-done-next" onclick="showModule(5)">Siguiente: Cargar Fondos →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 5 — CARGAR FONDOS -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-5">
+  <div class="mod-badge-row" id="mbr-5">
+    <div class="mbr-icon">🚀</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Fondos en DeFi</div><div class="mbr-xp">+150 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-5"></div></div><div class="mod-prog-label" id="prog-label-5">0 / 3</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 05 · FONDOS</div>
+    <div class="module-title">Transfiere tu USDT a Arbitrum</div>
+    <div class="module-desc">Vamos a mover el USDT de KuCoin directamente a tu wallet MetaMask en la red Arbitrum.</div>
+    <div style="margin-top:8px"><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~15 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(38,161,123,0.1);color:#26A17B;border:1px solid rgba(38,161,123,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Retira USDT de KuCoin a Arbitrum</div>
+        <div class="step-desc">En KuCoin ve a <strong>Activos → Retirar</strong>, selecciona USDT, elige la red <strong>Arbitrum One (ARB20)</strong> y pega tu dirección MetaMask.</div>
+        <div class="alert alert-danger"><div class="alert-icon">🚨</div><div>Selecciona la red <strong>Arbitrum One</strong>. Si eliges la red equivocada puedes perder tus fondos.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(38,161,123,0.1);color:#26A17B;border:1px solid rgba(38,161,123,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Consigue ETH para el gas</div>
+        <div class="step-desc">Necesitas ETH en Arbitrum para las comisiones. Con $2-5 de ETH tienes para cientos de transacciones.</div>
+        <div class="btn-row"><a href="https://jumper.exchange" target="_blank" class="step-link btn-eth">🔀 Jumper Exchange →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(38,161,123,0.1);color:#26A17B;border:1px solid rgba(38,161,123,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Verifica tu saldo en MetaMask</div>
+        <div class="step-desc">Abre MetaMask en Arbitrum y verifica tu USDT y ETH.</div>
+        <div class="btn-row"><a href="https://arbiscan.io" target="_blank" class="step-link btn-arb">🔍 Verificar en Arbiscan →</a></div>
+        <div class="alert alert-ok" style="margin-top:8px"><div class="alert-icon">✅</div><div>¡Fondos listos en Arbitrum! Siguiente: convertir USDT a wBTC.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 05</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,5)" data-mod="5"><div class="check-box"></div><div class="check-text">Retiré USDT de KuCoin a la red Arbitrum One</div><div class="check-xp">+50 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,5)" data-mod="5"><div class="check-box"></div><div class="check-text">Tengo al menos $2 en ETH para gas</div><div class="check-xp">+50 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,5)" data-mod="5"><div class="check-box"></div><div class="check-text">Veo mi USDT en MetaMask en Arbitrum One</div><div class="check-xp">+50 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-5"><div class="mod-done-icon">🚀</div><div class="mod-done-title">¡Módulo 05 Completado!</div><div class="mod-done-xp">+150 XP · Trofeo "Fondos en DeFi" desbloqueado</div><div class="mod-done-next" onclick="showModule(6)">Siguiente: CowSwap →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 6 — COWSWAP -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-6">
+  <div class="mod-badge-row" id="mbr-6">
+    <div class="mbr-icon">🐄</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">Swap Master</div><div class="mbr-xp">+150 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-6"></div></div><div class="mod-prog-label" id="prog-label-6">0 / 2</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 06 · INTERCAMBIO</div>
+    <div class="module-title">Intercambia USDT por wBTC en CowSwap</div>
+    <div class="module-desc">CowSwap es el mejor DEX para intercambios grandes sin slippage. Convertimos USDT en wBTC — el activo principal del sistema.</div>
+    <div style="margin-top:8px"><span class="tag tag-btc">₿ wBTC</span><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~10 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Abre CowSwap con el par listo</div>
+        <div class="step-desc">El link te lleva directamente al par USDT → wBTC en Arbitrum. Conecta MetaMask.</div>
+        <div class="btn-row"><a href="https://swap.cow.fi/#/42161/swap/USDT/WBTC" target="_blank" class="step-link btn-btc">🐄 CowSwap USDT → wBTC →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Ingresa el monto y confirma</div>
+        <div class="step-desc">Ingresa cuánto USDT quieres intercambiar → clic en <strong>"Approve USDT"</strong> → luego en <strong>"Swap"</strong>.</div>
+        <div class="alert alert-info"><div class="alert-icon">ℹ️</div><div>CowSwap puede tardar unos minutos buscando el mejor precio. Es normal — espera sin cerrar la página.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(247,147,26,0.1);color:#F7931A;border:1px solid rgba(247,147,26,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Verifica tu wBTC</div>
+        <div class="step-desc">Cuando termine verás el wBTC en MetaMask. wBTC = Bitcoin en Arbitrum. 1 wBTC = 1 BTC en precio.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡Tienes wBTC! Ahora a depositarlo en Aave para activar el RPB System.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 06</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,6)" data-mod="6"><div class="check-box"></div><div class="check-text">El swap de USDT → wBTC fue exitoso</div><div class="check-xp">+75 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,6)" data-mod="6"><div class="check-box"></div><div class="check-text">Veo mi wBTC en MetaMask</div><div class="check-xp">+75 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-6"><div class="mod-done-icon">🐄</div><div class="mod-done-title">¡Módulo 06 Completado!</div><div class="mod-done-xp">+150 XP · Trofeo "Swap Master" desbloqueado</div><div class="mod-done-next" onclick="showModule(7)">Siguiente: Aave →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 7 — AAVE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-7">
+  <div class="mod-badge-row" id="mbr-7">
+    <div class="mbr-icon">🏛️</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">DeFi Lender</div><div class="mbr-xp">+200 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-7"></div></div><div class="mod-prog-label" id="prog-label-7">0 / 3</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 07 · COLATERAL</div>
+    <div class="module-title">Deposita en Aave y pide tu préstamo</div>
+    <div class="module-desc">Aave es el protocolo de lending más seguro de DeFi. Depositas wBTC como garantía y pides USDC prestado para ponerlo a trabajar.</div>
+    <div style="margin-top:8px"><span class="tag tag-btc">₿ wBTC</span><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~15 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Abre Aave v3 en Arbitrum</div>
+        <div class="step-desc">Ve a Aave y conecta MetaMask. Asegúrate de estar en la red Arbitrum.</div>
+        <div class="btn-row"><a href="https://app.aave.com/?marketName=proto_arbitrum_v3" target="_blank" class="step-link btn-eth">🏦 Abrir Aave v3 Arbitrum →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Deposita wBTC como colateral</div>
+        <div class="step-desc">En <strong>"Supply"</strong> busca WBTC → <strong>"Supply"</strong> → ingresa el monto → confirma. Activa el toggle <strong>"Use as Collateral"</strong>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Pide prestado USDC (máx 35-40%)</div>
+        <div class="step-desc">En <strong>"Borrow"</strong> busca USDC → pide <strong>máximo el 35-40%</strong> del valor de tu colateral → confirma.</div>
+        <div class="alert alert-danger"><div class="alert-icon">🚨</div><div><strong>NUNCA pidas más del 40%.</strong> Si el BTC cae mucho podrías ser liquidado y perder tu wBTC.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(98,126,234,0.1);color:#627EEA;border:1px solid rgba(98,126,234,0.3)">04</div>
+      <div class="step-body">
+        <div class="step-title">Verifica tu Health Factor</div>
+        <div class="step-desc">Debe estar siempre <strong>por encima de 1.8</strong>. Si baja de 1.5 paga parte del préstamo inmediatamente.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡USDC en tu wallet! A ponerlo a trabajar en Uniswap.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 07</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,7)" data-mod="7"><div class="check-box"></div><div class="check-text">Deposité wBTC como colateral en Aave</div><div class="check-xp">+67 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,7)" data-mod="7"><div class="check-box"></div><div class="check-text">Pedí prestado máximo el 35-40% en USDC</div><div class="check-xp">+67 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,7)" data-mod="7"><div class="check-box"></div><div class="check-text">Mi Health Factor está por encima de 1.8</div><div class="check-xp">+66 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-7"><div class="mod-done-icon">🏛️</div><div class="mod-done-title">¡Módulo 07 Completado!</div><div class="mod-done-xp">+200 XP · Trofeo "DeFi Lender" desbloqueado</div><div class="mod-done-next" onclick="showModule(8)">Siguiente: Uniswap v3 →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 8 — UNISWAP v3 -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-8">
+  <div class="mod-badge-row" id="mbr-8">
+    <div class="mbr-icon">💧</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">LP Provider</div><div class="mbr-xp">+200 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-8"></div></div><div class="mod-prog-label" id="prog-label-8">0 / 2</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 08 · LIQUIDEZ</div>
+    <div class="module-title">Entra a un pool en Uniswap v3</div>
+    <div class="module-desc">Uniswap v3 te permite proveer liquidez y ganar comisiones cada vez que alguien hace un swap en ese par.</div>
+    <div style="margin-top:8px"><span class="tag tag-arb">ARBITRUM</span><span class="tag tag-time">⏱ ~20 min</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(255,107,53,0.1);color:#FF6B35;border:1px solid rgba(255,107,53,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Abre Uniswap Pools</div>
+        <div class="btn-row"><a href="https://app.uniswap.org/pool" target="_blank" class="step-link btn-btc">⚡ Abrir Uniswap v3 Pools →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(255,107,53,0.1);color:#FF6B35;border:1px solid rgba(255,107,53,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Nueva posición ETH/USDC 0.05%</div>
+        <div class="step-desc">Clic en <strong>"+ New Position"</strong>, selecciona el par <strong>ETH/USDC al 0.05%</strong> y el rango <strong>"Full Range"</strong> para empezar seguro.</div>
+        <div class="btn-row"><a href="https://app.uniswap.org/explore/pools/arbitrum/0xC6962004f452bE9203591991D15f6b388e09E8D0" target="_blank" class="step-link btn-arb">🔍 Ver pool ETH/USDC →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(255,107,53,0.1);color:#FF6B35;border:1px solid rgba(255,107,53,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Deposita y confirma</div>
+        <div class="step-desc">Ingresa el monto de USDC y confirma las transacciones en MetaMask.</div>
+        <div class="alert alert-ok"><div class="alert-icon">✅</div><div>¡Tu posición está activa! Cada swap en ese pool genera comisiones para ti automáticamente.</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 08</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,8)" data-mod="8"><div class="check-box"></div><div class="check-text">Creé una posición en el pool ETH/USDC</div><div class="check-xp">+100 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,8)" data-mod="8"><div class="check-box"></div><div class="check-text">Mi posición está activa y generando comisiones</div><div class="check-xp">+100 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-8"><div class="mod-done-icon">💧</div><div class="mod-done-title">¡Módulo 08 Completado!</div><div class="mod-done-xp">+200 XP · Trofeo "LP Provider" desbloqueado</div><div class="mod-done-next" onclick="showModule(9)">Último paso: Gestión Diaria →</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- MÓDULO 9 — GESTIÓN DIARIA -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="module" id="mod-9">
+  <div class="mod-badge-row" id="mbr-9">
+    <div class="mbr-icon">🏆</div>
+    <div class="mbr-info"><div class="mbr-label">TROFEO DEL MÓDULO</div><div class="mbr-name">RPB Master</div><div class="mbr-xp">+250 XP al completar</div></div>
+    <div class="mbr-locked">🔒 Pendiente</div>
+  </div>
+  <div class="module-progress"><div class="mod-prog-track"><div class="mod-prog-fill" id="prog-9"></div></div><div class="mod-prog-label" id="prog-label-9">0 / 3</div></div>
+  <div class="module-header">
+    <div class="module-tag">MÓDULO 09 · GESTIÓN</div>
+    <div class="module-title">Rutina diaria del RPB System</div>
+    <div class="module-desc">10-15 minutos al día es todo lo que necesitas para mantener el sistema optimizado y seguro.</div>
+    <div style="margin-top:8px"><span class="tag tag-time">⏱ 10-15 min / día</span></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num" style="background:rgba(168,85,247,0.1);color:#A855F7;border:1px solid rgba(168,85,247,0.3)">01</div>
+      <div class="step-body">
+        <div class="step-title">Revisa Health Factor en Aave cada mañana</div>
+        <div class="step-desc">Verifica que tu HF esté <strong>por encima de 1.8</strong>.</div>
+        <div class="btn-row"><a href="https://app.aave.com/?marketName=proto_arbitrum_v3" target="_blank" class="step-link btn-eth">🏦 Abrir Aave →</a></div>
+        <div class="alert alert-danger" style="margin-top:8px"><div class="alert-icon">🚨</div><div>HF &lt; 1.5 = paga parte del préstamo YA. HF &lt; 1.0 = liquidación inminente.</div></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(168,85,247,0.1);color:#A855F7;border:1px solid rgba(168,85,247,0.3)">02</div>
+      <div class="step-body">
+        <div class="step-title">Revisa tu posición en Uniswap</div>
+        <div class="step-desc">Verifica que el precio de ETH esté dentro de tu rango. Si salió, considera rebalancear.</div>
+        <div class="btn-row"><a href="https://app.uniswap.org/pool" target="_blank" class="step-link btn-btc">⚡ Ver posición →</a></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:rgba(168,85,247,0.1);color:#A855F7;border:1px solid rgba(168,85,247,0.3)">03</div>
+      <div class="step-body">
+        <div class="step-title">Cobra y reinvierte semanalmente</div>
+        <div class="step-desc">Cada semana cobra tus comisiones y sigue este orden:</div>
+        <div class="checklist" style="margin-top:8px">
+          <div class="check-item" onclick="this.classList.toggle('done');this.querySelector('.check-box').textContent=this.classList.contains('done')?'✓':''"><div class="check-box"></div><div class="check-text">1. Paga intereses del préstamo en Aave</div></div>
+          <div class="check-item" onclick="this.classList.toggle('done');this.querySelector('.check-box').textContent=this.classList.contains('done')?'✓':''"><div class="check-box"></div><div class="check-text">2. Compra más wBTC con el excedente en CowSwap</div></div>
+          <div class="check-item" onclick="this.classList.toggle('done');this.querySelector('.check-box').textContent=this.classList.contains('done')?'✓':''"><div class="check-box"></div><div class="check-text">3. Deposita el wBTC nuevo en Aave y amplía el ciclo</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:12px">✅ CHECKLIST MÓDULO 09</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this,9)" data-mod="9"><div class="check-box"></div><div class="check-text">Entendí la rutina diaria de monitoreo (10-15 min)</div><div class="check-xp">+84 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,9)" data-mod="9"><div class="check-box"></div><div class="check-text">Entendí el ciclo semanal de cobro y reinversión</div><div class="check-xp">+83 XP</div></div>
+      <div class="check-item" onclick="toggleCheck(this,9)" data-mod="9"><div class="check-box"></div><div class="check-text">Estoy listo para operar el RPB System de forma independiente</div><div class="check-xp">+83 XP</div></div>
+    </div>
+  </div>
+  <div class="mod-done" id="done-9">
+    <div class="mod-done-icon">🏆</div>
+    <div class="mod-done-title">¡Completaste el RPB System!</div>
+    <div class="mod-done-xp" id="finalXpMsg">Eres un RPB Master. Tu BTC está trabajando.</div>
+    <div style="font-size:12px;color:#94a3b8;line-height:1.8;max-width:480px;margin:10px auto 16px;">Tu BTC está trabajando como infraestructura financiera productiva — generando flujo sin ser vendido. Eso es el RPB System en acción.</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://app.aave.com/?marketName=proto_arbitrum_v3" target="_blank" class="step-link btn-eth">🏦 Monitorear Aave →</a>
+      <a href="https://app.uniswap.org/pool" target="_blank" class="step-link btn-arb">⚡ Ver pools →</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">RPB SYSTEM © 2025 — CARTILLA DIGITAL v3.0 · CON FINES EDUCATIVOS · NO ES ASESORAMIENTO FINANCIERO</div>
+
+<!-- BADGE TOAST -->
+<div class="badge-toast" id="badgeToast">
+  <div class="bt-icon" id="toastIcon">🦊</div>
+  <div><div class="bt-title">🏆 TROFEO DESBLOQUEADO</div><div class="bt-name" id="toastName">Zorro Cripto</div><div class="bt-xp" id="toastXP">+100 XP</div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// MODULE DATA
+// ══════════════════════════════════════════════
+const MODULES = [
+  { id:0, icon:'🗺️', label:'INTRO',      name:'¿Qué vas a lograr?',  badge:'Explorador RPB',    xp:50,  color:'#F7931A', total:1 },
+  { id:1, icon:'🦊', label:'METAMASK',   name:'Descarga MetaMask',   badge:'Zorro Cripto',       xp:100, color:'#627EEA', total:3 },
+  { id:2, icon:'💵', label:'USDT',       name:'Compra USDT',         badge:'Primer USDT',        xp:150, color:'#23AF91', total:6 },
+  { id:3, icon:'🏦', label:'SAFE',       name:'Bóveda Safe Global',  badge:'Bóveda Segura',      xp:150, color:'#F7931A', total:2 },
+  { id:4, icon:'⚡', label:'ARBITRUM',   name:'Conecta Arbitrum',    badge:'Arbitrum Activado',  xp:100, color:'#28A0F0', total:2 },
+  { id:5, icon:'🚀', label:'FONDOS',     name:'Carga fondos',        badge:'Fondos en DeFi',     xp:150, color:'#26A17B', total:3 },
+  { id:6, icon:'🐄', label:'COWSWAP',    name:'USDT → wBTC',         badge:'Swap Master',        xp:150, color:'#F7931A', total:2 },
+  { id:7, icon:'🏛️', label:'AAVE',       name:'Colateral + Préstamo',badge:'DeFi Lender',        xp:200, color:'#627EEA', total:3 },
+  { id:8, icon:'💧', label:'UNISWAP',    name:'Entra al pool',       badge:'LP Provider',        xp:200, color:'#FF6B35', total:2 },
+  { id:9, icon:'🏆', label:'GESTIÓN',    name:'Rutina diaria',       badge:'RPB Master',         xp:250, color:'#A855F7', total:3 },
+];
+
+const LEVELS = [
+  { name:'🌱 NOVATO',       min:0,    max:200  },
+  { name:'💼 HOLDER',       min:201,  max:500  },
+  { name:'⚡ DEFI BUILDER', min:501,  max:1000 },
+  { name:'🏆 RPB MASTER',   min:1001, max:9999 },
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let state = { xp:0, completedMods:[], checkedItems:{}, currentMod:0 };
+
+function saveState() {
+  try { localStorage.setItem('rpb_v3', JSON.stringify(state)); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('rpb_v3');
+    if(s) state = JSON.parse(s);
+  } catch(e){}
+}
+
+// ══════════════════════════════════════════════
+// XP & LEVELS
+// ══════════════════════════════════════════════
+function getLevel(xp) {
+  for(let i = LEVELS.length-1; i >= 0; i--) {
+    if(xp >= LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function updateXPBar() {
+  const lv = getLevel(state.xp);
+  const next = LEVELS[LEVELS.indexOf(lv)+1];
+  const pct = next ? ((state.xp - lv.min) / (next.min - lv.min)) * 100 : 100;
+  document.getElementById('xpBar').style.width = pct + '%';
+  document.getElementById('levelBadge').textContent = lv.name;
+  document.getElementById('xpNums').textContent = state.xp + (next ? ' / ' + next.min : '') + ' XP';
+  document.getElementById('heroXP').textContent = state.xp;
+}
+
+function floatXP(amount, el) {
+  const rect = el ? el.getBoundingClientRect() : {left: window.innerWidth/2, top: window.innerHeight/2};
+  const div = document.createElement('div');
+  div.className = 'xp-float';
+  div.textContent = '+' + amount + ' XP';
+  div.style.left = (rect.left + rect.width/2) + 'px';
+  div.style.top = (rect.top + window.scrollY - 10) + 'px';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 1500);
+}
+
+// ══════════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#F7931A','#627EEA','#26A17B','#FF6B35','#A855F7','#22c55e','#fde68a'];
+  for(let i = 0; i < 70; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-p';
+    const size = 4 + Math.random() * 8;
+    el.style.cssText = `
+      width:${size}px;height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      left:${Math.random()*100}vw;top:-10px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation:cFall ${1.5+Math.random()*2}s ease-in forwards;
+      animation-delay:${Math.random()*0.6}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ══════════════════════════════════════════════
+// BADGE TOAST
+// ══════════════════════════════════════════════
+function showBadgeToast(mod) {
+  document.getElementById('toastIcon').textContent = mod.icon;
+  document.getElementById('toastName').textContent = mod.badge;
+  document.getElementById('toastXP').textContent = '+' + mod.xp + ' XP';
+  const toast = document.getElementById('badgeToast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════
+// ROADMAP
+// ══════════════════════════════════════════════
+function buildRoadmap() {
+  const rm = document.getElementById('roadmap');
+  rm.innerHTML = '';
+  MODULES.forEach((m, i) => {
+    const isDone = state.completedMods.includes(m.id);
+    const isActive = m.id === state.currentMod && !isDone;
+    const isLocked = !isDone && m.id !== state.currentMod;
+    const stateClass = isDone ? 'state-done' : isActive ? 'state-active' : 'state-locked';
+
+    const node = document.createElement('div');
+    node.className = 'rm-node ' + stateClass;
+    node.innerHTML = `<div class="rm-circle">${m.icon}</div><div class="rm-label">${m.label}</div>`;
+    node.onclick = () => showModule(m.id);
+    rm.appendChild(node);
+
+    if(i < MODULES.length-1) {
+      const conn = document.createElement('div');
+      const prevDone = state.completedMods.includes(m.id);
+      conn.className = 'rm-connector' + (prevDone ? ' done' : (isActive ? ' active' : ''));
+      rm.appendChild(conn);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// BADGE SHELF
+// ══════════════════════════════════════════════
+function buildBadgeShelf() {
+  const shelf = document.getElementById('badgeShelf');
+  shelf.innerHTML = '';
+  MODULES.forEach(m => {
+    const unlocked = state.completedMods.includes(m.id);
+    const item = document.createElement('div');
+    item.className = 'badge-item ' + (unlocked ? 'unlocked' : 'locked');
+    item.innerHTML = `<div class="badge-item-icon">${m.icon}</div><div class="badge-item-name">${m.badge}</div>`;
+    shelf.appendChild(item);
+  });
+}
+
+// ══════════════════════════════════════════════
+// MODULE PROGRESS
+// ══════════════════════════════════════════════
+function updateModuleProgress(modId) {
+  const mod = MODULES[modId];
+  const items = document.querySelectorAll(`[data-mod="${modId}"]`);
+  const done = document.querySelectorAll(`[data-mod="${modId}"].done`).length;
+  const total = items.length;
+  const pct = total > 0 ? (done/total)*100 : 0;
+  const fill = document.getElementById('prog-' + modId);
+  const label = document.getElementById('prog-label-' + modId);
+  if(fill) fill.style.width = pct + '%';
+  if(label) label.textContent = done + ' / ' + total;
+}
+
+// ══════════════════════════════════════════════
+// MODULE BADGE PREVIEW
+// ══════════════════════════════════════════════
+function updateModuleBadgePreview(modId) {
+  const row = document.getElementById('mbr-' + modId);
+  if(!row) return;
+  const unlocked = state.completedMods.includes(modId);
+  const lockEl = row.querySelector('.mbr-locked');
+  if(unlocked) {
+    row.classList.add('unlocked');
+    if(lockEl) lockEl.textContent = '✅ Desbloqueado';
+  }
+}
+
+// ══════════════════════════════════════════════
+// COMPLETE MODULE
+// ══════════════════════════════════════════════
+function completeModule(modId) {
+  if(state.completedMods.includes(modId)) return;
+  const mod = MODULES[modId];
+  state.completedMods.push(modId);
+  state.xp += mod.xp;
+  // Advance current module
+  if(state.currentMod === modId && modId < MODULES.length-1) {
+    state.currentMod = modId + 1;
+  }
+  saveState();
+  updateXPBar();
+  buildRoadmap();
+  buildBadgeShelf();
+  updateModuleBadgePreview(modId);
+  // Show done banner
+  const banner = document.getElementById('done-' + modId);
+  if(banner) banner.classList.add('visible');
+  // Celebration!
+  launchConfetti();
+  showBadgeToast(mod);
+  // Final module special message
+  if(modId === 9) {
+    const msg = document.getElementById('finalXpMsg');
+    if(msg) msg.textContent = '🎉 +' + mod.xp + ' XP · Total: ' + state.xp + ' XP · Eres un RPB Master';
+  }
+}
+
+// ══════════════════════════════════════════════
+// TOGGLE CHECK
+// ══════════════════════════════════════════════
+function toggleCheck(el, modId) {
+  const wasChecked = el.classList.contains('done');
+  el.classList.toggle('done');
+  const box = el.querySelector('.check-box');
+  const isChecked = el.classList.contains('done');
+  box.textContent = isChecked ? '✓' : '';
+
+  // Track in state
+  if(!state.checkedItems[modId]) state.checkedItems[modId] = new Set();
+  const elIndex = Array.from(document.querySelectorAll(`[data-mod="${modId}"]`)).indexOf(el);
+  if(isChecked) {
+    state.checkedItems[modId].add(elIndex);
+  } else {
+    state.checkedItems[modId].delete(elIndex);
+  }
+
+  updateModuleProgress(modId);
+  saveState();
+
+  // XP float animation
+  if(isChecked) {
+    const xpEl = el.querySelector('.check-xp');
+    const match = xpEl ? xpEl.textContent.match(/\d+/) : null;
+    if(match) floatXP(match[0], el);
+  }
+
+  // Check if all items for this module are done
+  const allItems = document.querySelectorAll(`[data-mod="${modId}"]`);
+  const doneItems = document.querySelectorAll(`[data-mod="${modId}"].done`);
+  if(allItems.length > 0 && allItems.length === doneItems.length) {
+    setTimeout(() => completeModule(modId), 400);
+  }
+}
+
+// ══════════════════════════════════════════════
+// SHOW MODULE
+// ══════════════════════════════════════════════
+function showModule(index) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  const mod = document.getElementById('mod-' + index);
+  if(mod) {
+    mod.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  // Update current module if navigating forward
+  if(index > state.currentMod && !state.completedMods.includes(index)) {
+    // Only allow if previous is complete or jumping back
+  }
+  state.currentMod = Math.max(state.currentMod, index);
+  buildRoadmap();
+  saveState();
+}
+
+// ══════════════════════════════════════════════
+// RESTORE STATE
+// ══════════════════════════════════════════════
+function restoreCheckedItems() {
+  MODULES.forEach(mod => {
+    const stored = state.checkedItems[mod.id];
+    if(!stored) return;
+    const items = document.querySelectorAll(`[data-mod="${mod.id}"]`);
+    const storedSet = new Set(Array.isArray(stored) ? stored : Object.keys(stored).map(Number));
+    items.forEach((el, i) => {
+      if(storedSet.has(i)) {
+        el.classList.add('done');
+        el.querySelector('.check-box').textContent = '✓';
+      }
+    });
+    updateModuleProgress(mod.id);
+    if(state.completedMods.includes(mod.id)) {
+      const banner = document.getElementById('done-' + mod.id);
+      if(banner) banner.classList.add('visible');
+      updateModuleBadgePreview(mod.id);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function init() {
+  loadState();
+  // Fix: convert arrays back to sets
+  Object.keys(state.checkedItems).forEach(k => {
+    if(Array.isArray(state.checkedItems[k])) {
+      state.checkedItems[k] = new Set(state.checkedItems[k]);
+    }
+  });
+  buildRoadmap();
+  buildBadgeShelf();
+  updateXPBar();
+  restoreCheckedItems();
+  MODULES.forEach(m => updateModuleBadgePreview(m.id));
+  // Show current module
+  const currentVisible = state.currentMod || 0;
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  const startMod = document.getElementById('mod-' + currentVisible);
+  if(startMod) startMod.classList.add('active');
+}
+
+// Save checkedItems as arrays before storage (Sets don't serialize)
+const _origSave = saveState;
+function saveState() {
+  const toSave = { ...state, checkedItems: {} };
+  Object.keys(state.checkedItems).forEach(k => {
+    toSave.checkedItems[k] = Array.from(state.checkedItems[k] instanceof Set ? state.checkedItems[k] : new Set(state.checkedItems[k]));
+  });
+  try { localStorage.setItem('rpb_v3', JSON.stringify(toSave)); } catch(e){}
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
